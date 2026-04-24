@@ -11,6 +11,7 @@ export class AddEditComponent implements OnInit, OnDestroy {
     form!: FormGroup;
     id?: string;
     title!: string;
+    isAddMode!: boolean;
     loading = false;
     submitting = false;
     submitted = false;
@@ -27,6 +28,7 @@ export class AddEditComponent implements OnInit, OnDestroy {
 
     ngOnInit() {
         this.id = this.route.snapshot.params['id'];
+        this.isAddMode = !this.id;
 
         this.form = this.formBuilder.group({
             title: ['', Validators.required],

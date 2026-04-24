@@ -10,6 +10,7 @@ import { MustMatch } from '@app/_helpers';
 export class RegisterComponent implements OnInit {
     form!: FormGroup;
     submitting = false;
+    loading = false;
     submitted = false;
 
     constructor(

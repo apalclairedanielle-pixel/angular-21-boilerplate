@@ -21,7 +21,8 @@ export class ListComponent implements OnInit {
             });
     }
 
-    deleteAccount(id: string) {
+    deleteAccount(id: string | undefined) {
+        if (!id) return;
         const account = this.accounts.find(x => x.id === id);
         if (!account) return;
         account.isDeleting = true;
