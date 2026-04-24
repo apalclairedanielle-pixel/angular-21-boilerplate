@@ -1,23 +1,25 @@
 import { Component, OnInit } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { first } from 'rxjs/operators';
 
 import { AccountService, AlertService } from '@app/_services';
 
-@Component({ templateUrl: 'forgot-password.component.html' })
+@Component({ templateUrl: 'forgot-password.component.html', standalone: false })
 export class ForgotPasswordComponent implements OnInit {
-    form!: UntypedFormGroup;
+    form!: FormGroup;
     loading = false;
     submitted = false;
 
     constructor(
-        private formBuilder: UntypedFormBuilder,
+        private formBuilder: FormBuilder,
         private accountService: AccountService,
         private alertService: AlertService
     ) { }
 
     ngOnInit() {
-        this.form = this.formBuilder.group({ email: ['', [Validators.required, Validators.email]] });
+        this.form = this.formBuilder.group({
+            email: ['', [Validators.required, Validators.email]]
+        });
     }
 
     get f() { return this.form.controls; }
@@ -25,13 +27,21 @@ export class ForgotPasswordComponent implements OnInit {
     onSubmit() {
         this.submitted = true;
         this.alertService.clear();
+
         if (this.form.invalid) return;
+
         this.loading = true;
         this.accountService.forgotPassword(this.f['email'].value)
             .pipe(first())
             .subscribe({
-                next: () => { this.alertService.success('Please check your email for password reset instructions'); this.loading = false; },
-                error: error => { this.alertService.error(error); this.loading = false; }
+                next: () => {
+                    this.alertService.success('Please check your email for password reset instructions');
+                    this.loading = false;
+                },
+                error: error => {
+                    this.alertService.error(error);
+                    this.loading = false;
+                }
             });
     }
 }

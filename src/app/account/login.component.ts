@@ -27,18 +27,14 @@ export class LoginComponent implements OnInit {
         });
     }
 
-    // convenience getter for easy access to form fields
     get f() { return this.form.controls; }
 
     onSubmit() {
         this.submitted = true;
         this.cdr.detectChanges();
-
         this.alertService.clear();
 
-        if (this.form.invalid) {
-            return;
-        }
+        if (this.form.invalid) return;
 
         this.submitting = true;
         this.cdr.detectChanges();

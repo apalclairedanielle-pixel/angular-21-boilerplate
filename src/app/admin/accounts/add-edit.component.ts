@@ -30,22 +30,22 @@ export class AddEditComponent implements OnInit, OnDestroy {
         this.id = this.route.snapshot.params['id'];
         this.isAddMode = !this.id;
 
+        const passwordValidators = [Validators.minLength(6)];
+        if (this.isAddMode) passwordValidators.push(Validators.required);
+
         this.form = this.formBuilder.group({
             title: ['', Validators.required],
             firstName: ['', Validators.required],
             lastName: ['', Validators.required],
             email: ['', [Validators.required, Validators.email]],
             role: ['', Validators.required],
-            // password only required in add mode
-            password: ['', [Validators.minLength(6), ...(!this.id ? [Validators.required] : [])]],
+            password: ['', passwordValidators],
             confirmPassword: ['']
-        }, {
-            validator: MustMatch('password', 'confirmPassword')
-        });
+        }, { validators: MustMatch('password', 'confirmPassword') });
 
-        this.title = 'Create Account';
-        if (this.id) {
-            this.title = 'Edit Account';
+        this.title = this.isAddMode ? 'Create Account' : 'Edit Account';
+
+        if (!this.isAddMode) {
             this.loading = true;
             this.cdr.detectChanges();
 
@@ -57,7 +57,7 @@ export class AddEditComponent implements OnInit, OnDestroy {
                 }
             }, 10000);
 
-            this.accountService.getById(this.id)
+            this.accountService.getById(this.id!)
                 .pipe(
                     first(),
                     finalize(() => {
@@ -70,14 +70,8 @@ export class AddEditComponent implements OnInit, OnDestroy {
                     })
                 )
                 .subscribe({
-                    next: x => {
-                        this.form.patchValue(x);
-                        this.cdr.detectChanges();
-                    },
-                    error: error => {
-                        this.alertService.error(error);
-                        this.cdr.detectChanges();
-                    }
+                    next: x => { this.form.patchValue(x); this.cdr.detectChanges(); },
+                    error: error => { this.alertService.error(error); this.cdr.detectChanges(); }
                 });
         }
     }
@@ -89,32 +83,22 @@ export class AddEditComponent implements OnInit, OnDestroy {
         }
     }
 
-    // convenience getter for easy access to form fields
     get f() { return this.form.controls; }
 
     onSubmit() {
         this.submitted = true;
         this.cdr.detectChanges();
-
         this.alertService.clear();
 
-        if (this.form.invalid) {
-            return;
-        }
+        if (this.form.invalid) return;
 
         this.submitting = true;
         this.cdr.detectChanges();
 
-        // create or update account based on id param
-        let saveAccount;
-        let message: string;
-        if (this.id) {
-            saveAccount = () => this.accountService.update(this.id!, this.form.value);
-            message = 'Account updated';
-        } else {
-            saveAccount = () => this.accountService.create(this.form.value);
-            message = 'Account created';
-        }
+        const saveAccount = this.isAddMode
+            ? () => this.accountService.create(this.form.value)
+            : () => this.accountService.update(this.id!, this.form.value);
+        const message = this.isAddMode ? 'Account created' : 'Account updated';
 
         saveAccount()
             .pipe(first())

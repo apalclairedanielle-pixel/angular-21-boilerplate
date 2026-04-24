@@ -9,7 +9,6 @@ import { MustMatch } from '@app/_helpers';
 @Component({ templateUrl: 'register.component.html', standalone: false })
 export class RegisterComponent implements OnInit {
     form!: FormGroup;
-    submitting = false;
     loading = false;
     submitted = false;
 
@@ -30,26 +29,18 @@ export class RegisterComponent implements OnInit {
             password: ['', [Validators.required, Validators.minLength(6)]],
             confirmPassword: ['', Validators.required],
             acceptTerms: [false, Validators.requiredTrue]
-        }, {
-            validator: MustMatch('password', 'confirmPassword')
-        });
+        }, { validators: MustMatch('password', 'confirmPassword') });
     }
 
-    // convenience getter for easy access to form fields
     get f() { return this.form.controls; }
 
     onSubmit() {
         this.submitted = true;
-
-        // reset alerts on submit
         this.alertService.clear();
 
-        // stop here if form is invalid
-        if (this.form.invalid) {
-            return;
-        }
+        if (this.form.invalid) return;
 
-        this.submitting = true;
+        this.loading = true;
         this.accountService.register(this.form.value)
             .pipe(first())
             .subscribe({
@@ -59,7 +50,7 @@ export class RegisterComponent implements OnInit {
                 },
                 error: error => {
                     this.alertService.error(error);
-                    this.submitting = false;
+                    this.loading = false;
                 }
             });
     }
